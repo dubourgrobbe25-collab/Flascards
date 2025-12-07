@@ -175,8 +175,8 @@ export function FlashcardProvider({ children }: { children: React.ReactNode }) {
     setTestSession(null);
   }, []);
 
-  const refetchSets = useCallback(() => {
-    refetch();
+  const refetchSets = useCallback(async () => {
+    await refetch();
   }, [refetch]);
 
   return (

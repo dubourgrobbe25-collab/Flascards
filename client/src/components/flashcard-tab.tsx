@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   Plus, 
@@ -7,7 +7,10 @@ import {
   BookOpen,
   ChevronRight,
   X,
-  Loader2
+  Loader2,
+  RotateCcw,
+  FileUp,
+  Sparkles
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,6 +20,119 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useFlashcards } from "@/lib/flashcard-context";
 import { useAuth } from "@/lib/auth-context";
+import { useToast } from "@/hooks/use-toast";
+import type { Flashcard } from "@shared/schema";
+
+function FlippableCard({ 
+  card, 
+  index, 
+  isDeleting, 
+  onDelete 
+}: { 
+  card: Flashcard; 
+  index: number; 
+  isDeleting: boolean; 
+  onDelete: () => void;
+}) {
+  const [isFlipped, setIsFlipped] = useState(false);
+
+  return (
+    <motion.div
+      key={card.id}
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, x: -20 }}
+      transition={{ delay: index * 0.02 }}
+      layout
+    >
+      <div 
+        className="relative cursor-pointer"
+        style={{ perspective: "1000px" }}
+        data-testid={`card-flashcard-${card.id}`}
+      >
+        <motion.div
+          className="relative"
+          animate={{ rotateX: isFlipped ? 180 : 0 }}
+          transition={{ duration: 0.4, ease: "easeInOut" }}
+          style={{ transformStyle: "preserve-3d" }}
+        >
+          <Card 
+            className="overflow-visible"
+            style={{ backfaceVisibility: "hidden" }}
+            onClick={() => setIsFlipped(!isFlipped)}
+          >
+            <CardContent className="flex items-center justify-between p-4">
+              <div className="flex-1">
+                <div className="flex items-center gap-2">
+                  <Badge variant="outline" className="text-xs">Q</Badge>
+                  <p className="font-medium" data-testid={`text-question-${card.id}`}>{card.question}</p>
+                </div>
+                <p className="mt-2 text-xs text-muted-foreground flex items-center gap-1">
+                  <RotateCcw className="h-3 w-3" />
+                  Click to reveal answer
+                </p>
+              </div>
+              <Button
+                size="icon"
+                variant="ghost"
+                disabled={isDeleting}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onDelete();
+                }}
+                data-testid={`button-delete-card-${card.id}`}
+              >
+                {isDeleting ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <X className="h-4 w-4 text-muted-foreground" />
+                )}
+              </Button>
+            </CardContent>
+          </Card>
+
+          <Card 
+            className="absolute inset-0 overflow-visible bg-primary/5 border-primary"
+            style={{ 
+              backfaceVisibility: "hidden",
+              transform: "rotateX(180deg)"
+            }}
+            onClick={() => setIsFlipped(!isFlipped)}
+          >
+            <CardContent className="flex items-center justify-between p-4">
+              <div className="flex-1">
+                <div className="flex items-center gap-2">
+                  <Badge variant="default" className="text-xs">A</Badge>
+                  <p className="font-medium" data-testid={`text-answer-${card.id}`}>{card.answer}</p>
+                </div>
+                <p className="mt-2 text-xs text-muted-foreground flex items-center gap-1">
+                  <RotateCcw className="h-3 w-3" />
+                  Click to see question
+                </p>
+              </div>
+              <Button
+                size="icon"
+                variant="ghost"
+                disabled={isDeleting}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onDelete();
+                }}
+                data-testid={`button-delete-card-answer-${card.id}`}
+              >
+                {isDeleting ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <X className="h-4 w-4 text-muted-foreground" />
+                )}
+              </Button>
+            </CardContent>
+          </Card>
+        </motion.div>
+      </div>
+    </motion.div>
+  );
+}
 
 export function FlashcardTab() {
   const { user } = useAuth();
@@ -29,9 +145,11 @@ export function FlashcardTab() {
     selectSet, 
     addCard, 
     deleteCard,
-    getMaxCards 
+    getMaxCards,
+    refetchSets
   } = useFlashcards();
   
+  const { toast } = useToast();
   const [newSetName, setNewSetName] = useState("");
   const [newQuestion, setNewQuestion] = useState("");
   const [newAnswer, setNewAnswer] = useState("");
@@ -39,10 +157,61 @@ export function FlashcardTab() {
   const [cardError, setCardError] = useState("");
   const [isCreatingSet, setIsCreatingSet] = useState(false);
   const [isAddingCard, setIsAddingCard] = useState(false);
+  const [isUploadingPdf, setIsUploadingPdf] = useState(false);
   const [deletingSetId, setDeletingSetId] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [deletingCardId, setDeletingCardId] = useState<string | null>(null);
 
   const maxCards = getMaxCards(user?.isPro || false);
+
+  const handlePdfUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file || !currentSet) return;
+
+    if (!file.name.toLowerCase().endsWith('.pdf')) {
+      toast({
+        title: "Invalid file",
+        description: "Please upload a PDF file",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsUploadingPdf(true);
+    const formData = new FormData();
+    formData.append("pdf", file);
+
+    try {
+      const response = await fetch(`/api/sets/${currentSet.id}/upload-pdf`, {
+        method: "POST",
+        body: formData,
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Failed to process PDF");
+      }
+
+      // Refresh the sets to show new cards
+      await refetchSets();
+      
+      toast({
+        title: "PDF processed successfully!",
+        description: `Created ${data.cardsCreated} flashcards from your PDF`,
+      });
+    } catch (error: any) {
+      toast({
+        title: "Failed to process PDF",
+        description: error.message || "Something went wrong",
+        variant: "destructive",
+      });
+    } finally {
+      setIsUploadingPdf(false);
+      // Reset the file input
+      event.target.value = "";
+    }
+  };
 
   const handleCreateSet = async () => {
     if (!newSetName.trim()) {
@@ -311,6 +480,35 @@ export function FlashcardTab() {
                 {cardError && (
                   <p className="text-sm text-destructive">{cardError}</p>
                 )}
+                
+                <div className="flex items-center gap-3 pt-2 border-t">
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <Sparkles className="h-4 w-4" />
+                    <span>Or generate cards from a PDF using AI</span>
+                  </div>
+                  <input
+                    type="file"
+                    ref={fileInputRef}
+                    accept=".pdf"
+                    onChange={handlePdfUpload}
+                    disabled={isUploadingPdf}
+                    className="hidden"
+                    data-testid="input-pdf-upload"
+                  />
+                  <Button 
+                    variant="outline" 
+                    disabled={isUploadingPdf}
+                    onClick={() => fileInputRef.current?.click()}
+                    data-testid="button-upload-pdf"
+                  >
+                    {isUploadingPdf ? (
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    ) : (
+                      <FileUp className="mr-2 h-4 w-4" />
+                    )}
+                    {isUploadingPdf ? "Processing..." : "Upload PDF"}
+                  </Button>
+                </div>
               </CardContent>
             </Card>
 
@@ -329,42 +527,13 @@ export function FlashcardTab() {
                     </motion.div>
                   ) : (
                     currentSet.cards.map((card, index) => (
-                      <motion.div
+                      <FlippableCard
                         key={card.id}
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, x: -20 }}
-                        transition={{ delay: index * 0.02 }}
-                        layout
-                      >
-                        <Card className="overflow-visible" data-testid={`card-flashcard-${card.id}`}>
-                          <CardContent className="flex items-center justify-between p-4">
-                            <div className="flex-1 space-y-1">
-                              <div className="flex items-center gap-2">
-                                <Badge variant="outline" className="text-xs">Q</Badge>
-                                <p className="font-medium" data-testid={`text-question-${card.id}`}>{card.question}</p>
-                              </div>
-                              <div className="flex items-center gap-2">
-                                <Badge variant="outline" className="text-xs">A</Badge>
-                                <p className="text-muted-foreground" data-testid={`text-answer-${card.id}`}>{card.answer}</p>
-                              </div>
-                            </div>
-                            <Button
-                              size="icon"
-                              variant="ghost"
-                              disabled={deletingCardId === card.id}
-                              onClick={() => handleDeleteCard(card.id)}
-                              data-testid={`button-delete-card-${card.id}`}
-                            >
-                              {deletingCardId === card.id ? (
-                                <Loader2 className="h-4 w-4 animate-spin" />
-                              ) : (
-                                <X className="h-4 w-4 text-muted-foreground" />
-                              )}
-                            </Button>
-                          </CardContent>
-                        </Card>
-                      </motion.div>
+                        card={card}
+                        index={index}
+                        isDeleting={deletingCardId === card.id}
+                        onDelete={() => handleDeleteCard(card.id)}
+                      />
                     ))
                   )}
                 </AnimatePresence>

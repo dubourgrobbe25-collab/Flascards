@@ -3,6 +3,25 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertUserSchema, insertFlashcardSetSchema, insertFlashcardSchema } from "@shared/schema";
 import { z } from "zod";
+import multer from "multer";
+import OpenAI from "openai";
+import { createRequire } from "module";
+const require = createRequire(import.meta.url);
+const pdfParse = require("pdf-parse");
+
+// the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
+// Lazy initialization - only create client when API key is available
+function getOpenAIClient(): OpenAI | null {
+  if (!process.env.OPENAI_API_KEY) {
+    return null;
+  }
+  return new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+}
+
+const upload = multer({ 
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 10 * 1024 * 1024 } // 10MB limit
+});
 
 export async function registerRoutes(
   httpServer: Server,
@@ -237,6 +256,95 @@ export async function registerRoutes(
       });
     } catch (error) {
       res.status(500).json({ error: "Server error" });
+    }
+  });
+
+  // PDF to Flashcards AI endpoint
+  app.post("/api/sets/:setId/upload-pdf", upload.single("pdf"), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ error: "No PDF file uploaded" });
+      }
+
+      const openai = getOpenAIClient();
+      if (!openai) {
+        return res.status(500).json({ error: "OpenAI API key not configured. Please add OPENAI_API_KEY." });
+      }
+
+      const set = await storage.getFlashcardSet(req.params.setId);
+      if (!set) {
+        return res.status(404).json({ error: "Set not found" });
+      }
+
+      // Parse PDF
+      const pdfData = await pdfParse(req.file.buffer);
+      const text = pdfData.text;
+
+      if (!text || text.trim().length === 0) {
+        return res.status(400).json({ error: "Could not extract text from PDF" });
+      }
+
+      // Truncate text if too long (max ~10000 chars for API)
+      const truncatedText = text.substring(0, 10000);
+
+      // Use OpenAI to generate flashcards
+      const response = await openai.chat.completions.create({
+        model: "gpt-5",
+        messages: [
+          {
+            role: "system",
+            content: "You are a helpful assistant that creates educational flashcards. Extract key concepts from the text and create question-answer pairs. Return a JSON object with an array of flashcards."
+          },
+          {
+            role: "user",
+            content: `Create flashcards from this text. Generate between 5-15 flashcards covering the main concepts. Each flashcard should have a clear question and concise answer.
+
+Text:
+${truncatedText}
+
+Respond with JSON in this exact format:
+{
+  "flashcards": [
+    {"question": "What is X?", "answer": "X is..."},
+    {"question": "How does Y work?", "answer": "Y works by..."}
+  ]
+}`
+          }
+        ],
+        response_format: { type: "json_object" },
+        max_completion_tokens: 2048,
+      });
+
+      const content = response.choices[0].message.content;
+      if (!content) {
+        return res.status(500).json({ error: "No response from AI" });
+      }
+
+      const parsed = JSON.parse(content);
+      if (!parsed.flashcards || !Array.isArray(parsed.flashcards)) {
+        return res.status(500).json({ error: "Invalid AI response format" });
+      }
+
+      // Create flashcards in the set
+      const createdCards = [];
+      for (const card of parsed.flashcards) {
+        if (card.question && card.answer) {
+          const newCard = await storage.createFlashcard(req.params.setId, {
+            question: card.question,
+            answer: card.answer,
+          });
+          createdCards.push(newCard);
+        }
+      }
+
+      res.json({ 
+        success: true, 
+        cardsCreated: createdCards.length,
+        cards: createdCards
+      });
+    } catch (error: any) {
+      console.error("PDF processing error:", error);
+      res.status(500).json({ error: error.message || "Failed to process PDF" });
     }
   });
 
