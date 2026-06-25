@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Brasserie 't Veer — Tielrode aan de Durme</title>
+<meta name="description" content="Brasserie 't Veer in Tielrode. Gezellig tafelen aan de oevers van de Durme, naast het historische veer. Verse seizoensgerechten, streekbieren en een warm onthaal." />
+<meta name="theme-color" content="#14302e" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --ink:#122b29; --petrol:#1f5e5b; --cream:#f7f2e9; --sand:#ede2cf;
+    --amber:#c9821f; --amber-soft:#e0a24a; --text:#20302e;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"Inter",system-ui,sans-serif;background:var(--cream);
+    color:var(--text);overflow-x:hidden;line-height:1.6;
+  }
+  h1,h2,h3,h4,.font-display{font-family:"Playfair Display",Georgia,serif}
+  .soft{font-family:"Cormorant Garamond",Georgia,serif}
+  a{color:inherit;text-decoration:none}
+  img{display:block;max-width:100%}
+  ::selection{background:var(--amber);color:#fff}
+  ::-webkit-scrollbar{width:10px}
+  ::-webkit-scrollbar-track{background:var(--sand)}
+  ::-webkit-scrollbar-thumb{background:var(--petrol);border-radius:99px}
+
+  .wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+  .eyebrow{display:inline-flex;align-items:center;gap:12px;font-size:12px;font-weight:600;
+    text-transform:uppercase;letter-spacing:.35em;color:var(--amber)}
+  .eyebrow.light{color:var(--amber-soft)}
+  .eyebrow::before{content:"";width:32px;height:1px;background:currentColor;opacity:.6}
+
+  .btn{display:inline-flex;align-items:center;gap:10px;border-radius:999px;
+    padding:14px 32px;font-weight:600;position:relative;overflow:hidden;
+    transition:transform .3s ease}
+  .btn:hover{transform:translateY(-3px)}
+  .btn-amber{background:var(--amber);color:#fff;box-shadow:0 10px 25px rgba(0,0,0,.2)}
+  .btn-amber span{position:relative;z-index:1}
+  .btn-amber::before{content:"";position:absolute;inset:0;background:var(--amber-soft);
+    transform:translateX(-100%);transition:transform .3s ease;z-index:0}
+  .btn-amber:hover::before{transform:translateX(0)}
+  .btn-ghost{border:1px solid rgba(255,255,255,.4);color:#fff;backdrop-filter:blur(4px)}
+  .btn-ghost:hover{background:rgba(255,255,255,.1)}
+
+  /* Scroll progress */
+  #progress{position:fixed;top:0;left:0;height:4px;width:100%;transform-origin:left;
+    transform:scaleX(0);z-index:60;background:linear-gradient(90deg,var(--amber),var(--amber-soft),var(--petrol))}
+
+  /* Nav */
+  header{position:fixed;inset:0 0 auto 0;z-index:50;padding:24px 0;transition:all .5s ease}
+  header.scrolled{background:rgba(18,43,41,.95);backdrop-filter:blur(8px);padding:12px 0;
+    box-shadow:0 10px 30px rgba(0,0,0,.12)}
+  nav{display:flex;align-items:center;justify-content:space-between}
+  .brand{display:flex;align-items:center;gap:12px;color:#fff}
+  .brand .badge{display:grid;place-items:center;width:44px;height:44px;border-radius:999px;
+    border:1px solid rgba(224,162,74,.5);background:rgba(31,94,91,.4)}
+  .brand .badge svg{width:20px;height:20px;color:var(--amber-soft)}
+  .brand b{font-family:"Playfair Display",serif;font-size:20px;display:block;line-height:1}
+  .brand small{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--amber-soft)}
+  .links{display:flex;align-items:center;gap:36px;list-style:none}
+  .links a{font-size:14px;font-weight:500;color:rgba(255,255,255,.85);position:relative}
+  .links a::after{content:"";position:absolute;left:0;bottom:-4px;height:1.5px;width:100%;
+    background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .35s ease}
+  .links a:hover{color:#fff}
+  .links a:hover::after{transform:scaleX(1);transform-origin:left}
+  .nav-cta{font-size:14px;padding:10px 24px}
+  .burger{display:none;background:none;border:0;color:#fff;cursor:pointer}
+  #mobile{display:none;background:var(--ink);overflow:hidden}
+  #mobile ul{list-style:none;padding:16px 24px}
+  #mobile a{display:block;padding:12px;color:rgba(255,255,255,.9);border-radius:8px}
+  #mobile a:hover{background:rgba(255,255,255,.05)}
+
+  /* Hero */
+  .hero{position:relative;height:100vh;min-height:640px;overflow:hidden;display:grid;place-items:center}
+  .hero-bg{position:absolute;inset:0;z-index:0;will-change:transform}
+  .hero-bg img{width:100%;height:100%;object-fit:cover}
+  .hero-bg::after{content:"";position:absolute;inset:0;
+    background:linear-gradient(to bottom,rgba(18,43,41,.7),rgba(18,43,41,.45),rgba(18,43,41,.9))}
+  .hero-inner{position:relative;z-index:1;text-align:center;color:#fff;padding:0 24px;max-width:900px}
+  .hero h1{font-size:clamp(48px,9vw,112px);font-weight:700;line-height:1.04;margin:24px 0}
+  .hero h1 i{color:var(--amber-soft)}
+  .hero p{font-family:"Cormorant Garamond",serif;font-size:clamp(20px,3vw,28px);
+    color:rgba(255,255,255,.85);max-width:560px;margin:0 auto}
+  .hero-actions{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:40px}
+  .scrolldown{position:absolute;bottom:32px;left:0;right:0;z-index:1;display:flex;
+    flex-direction:column;align-items:center;gap:8px;color:rgba(255,255,255,.7)}
+  .scrolldown span{font-size:11px;letter-spacing:.3em;text-transform:uppercase}
+  .bob{animation:bob 1.8s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(8px);opacity:1}}
+
+  /* Marquee */
+  .marquee{overflow:hidden;background:var(--ink);color:var(--amber-soft);
+    border-top:1px solid rgba(31,94,91,.3);border-bottom:1px solid rgba(31,94,91,.3);padding:16px 0}
+  .marquee-track{display:flex;width:max-content;white-space:nowrap;animation:marq 28s linear infinite}
+  .marquee-track span{margin:0 32px;font-family:"Cormorant Garamond",serif;font-style:italic;
+    font-size:20px;display:inline-flex;align-items:center;gap:32px}
+  .marquee-track span i{color:var(--petrol);font-style:normal}
+  @keyframes marq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+  section{padding:96px 0}
+  @media(min-width:768px){section{padding:128px 0}}
+  .h2{font-size:clamp(32px,5vw,52px);font-weight:700;line-height:1.1;margin-top:20px}
+
+  /* Reveal */
+  .reveal{opacity:0;transform:translateY(40px);transition:opacity .8s cubic-bezier(.22,1,.36,1),transform .8s cubic-bezier(.22,1,.36,1)}
+  .reveal.in{opacity:1;transform:none}
+
+  /* About */
+  .grid2{display:grid;gap:56px;align-items:center}
+  @media(min-width:1024px){.grid2{grid-template-columns:1fr 1fr}}
+  .about-img{position:relative;border-radius:32px;overflow:hidden}
+  .about-img img{height:560px;width:100%;object-fit:cover}
+  .float-badge{position:absolute;bottom:-32px;right:-16px;background:var(--amber);color:#fff;
+    padding:24px;border-radius:20px;box-shadow:0 20px 40px rgba(0,0,0,.2);animation:float 6s ease-in-out infinite}
+  .float-badge b{font-family:"Playfair Display",serif;font-size:24px;display:block}
+  .float-badge small{color:rgba(255,255,255,.85)}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;margin-top:40px}
+  @media(min-width:640px){.stats{grid-template-columns:repeat(4,1fr)}}
+  .stat{border:1px solid rgba(31,94,91,.15);background:rgba(255,255,255,.5);border-radius:14px;padding:16px;text-align:center}
+  .stat b{font-family:"Playfair Display",serif;font-size:30px;color:var(--petrol);display:block}
+  .stat small{font-size:12px;color:rgba(32,48,46,.6)}
+  .lead{font-family:"Cormorant Garamond",serif;font-size:22px;color:rgba(32,48,46,.8);margin-top:24px}
+
+  /* Menu */
+  .menu{background:var(--ink);color:#fff}
+  .menu .h2,.menu p{color:#fff}
+  .center{text-align:center;max-width:640px;margin:0 auto}
+  .cards{display:grid;gap:24px;margin-top:64px}
+  @media(min-width:768px){.cards{grid-template-columns:1fr 1fr}}
+  .card{border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);border-radius:24px;
+    padding:32px;transition:transform .3s ease,border-color .3s ease}
+  .card:hover{transform:translateY(-6px);border-color:rgba(224,162,74,.4)}
+  .card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+  .card-head .l{display:flex;align-items:center;gap:16px}
+  .card-head .ic{display:grid;place-items:center;width:48px;height:48px;border-radius:999px;
+    background:rgba(31,94,91,.4);color:var(--amber-soft)}
+  .card-head h3{font-size:24px}
+  .card-head .note{font-size:12px;text-transform:uppercase;letter-spacing:.25em;color:rgba(224,162,74,.8)}
+  .dish{display:flex;justify-content:space-between;gap:16px;padding:10px 0}
+  .dish .nm{font-weight:500;transition:color .2s}
+  .dish:hover .nm{color:var(--amber-soft)}
+  .dish .ds{font-size:14px;color:rgba(255,255,255,.55)}
+  .dish .pr{font-family:"Playfair Display",serif;font-size:18px;color:var(--amber-soft);white-space:nowrap}
+
+  /* Gallery */
+  .gallery{display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:220px;gap:16px}
+  @media(min-width:768px){.gallery{grid-template-columns:repeat(3,1fr)}}
+  .tall{grid-row:span 2}.wide{grid-column:span 2}
+  .gitem{position:relative;border-radius:16px;overflow:hidden}
+  .gitem img{width:100%;height:100%;object-fit:cover;transition:transform .7s ease}
+  .gitem:hover img{transform:scale(1.1)}
+  .gitem .cap{position:absolute;left:16px;bottom:16px;color:#fff;font-family:"Playfair Display",serif;
+    font-size:18px;opacity:0;transform:translateY(12px);transition:all .5s ease}
+  .gitem::after{content:"";position:absolute;inset:0;opacity:0;transition:opacity .5s ease;
+    background:linear-gradient(to top,rgba(18,43,41,.8),transparent)}
+  .gitem:hover::after{opacity:1}
+  .gitem:hover .cap{opacity:1;transform:none;z-index:1}
+
+  /* Visit */
+  .visit{background:var(--sand)}
+  .contact-row{display:flex;align-items:center;gap:16px;border:1px solid rgba(31,94,91,.15);
+    background:rgba(255,255,255,.6);border-radius:16px;padding:16px;transition:all .25s ease}
+  .contact-row:hover{transform:translateY(-2px);border-color:rgba(201,130,31,.5);box-shadow:0 10px 25px rgba(0,0,0,.06)}
+  .contact-row .ic{display:grid;place-items:center;width:48px;height:48px;border-radius:999px;background:var(--petrol);color:var(--amber-soft);flex:none}
+  .contact-row small{display:block;font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:rgba(32,48,46,.5)}
+  .contact-row b{font-weight:500}
+  .contact-row:hover b{color:var(--amber)}
+  .socials{display:flex;gap:12px;margin-top:24px}
+  .socials a{display:grid;place-items:center;width:44px;height:44px;border-radius:999px;background:var(--ink);color:#fff;transition:background .3s}
+  .socials a:hover{background:var(--amber)}
+  .hours{background:var(--ink);color:#fff;border-radius:32px;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.2)}
+  .hours-head{display:flex;align-items:center;gap:12px;padding:24px 32px;border-bottom:1px solid rgba(255,255,255,.1)}
+  .hours-head h3{font-size:24px}
+  .hours ul{list-style:none;padding:8px 32px}
+  .hours li{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+  .hours li:last-child{border:0}
+  .hours .day{color:rgba(255,255,255,.8)}
+  .hours .open{color:var(--amber-soft);font-weight:500}
+  .hours .closed{font-size:14px;text-transform:uppercase;color:rgba(255,255,255,.35)}
+  .hours-foot{background:var(--amber);padding:20px 32px;font-size:14px;color:rgba(255,255,255,.9)}
+
+  /* CTA */
+  .cta{background:var(--petrol);color:#fff;text-align:center}
+  .cta .h2{color:#fff}
+
+  footer{background:var(--ink);color:rgba(255,255,255,.7);padding:56px 0}
+  .foot-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:32px}
+  .foot-links{display:flex;flex-wrap:wrap;gap:24px;list-style:none;font-size:14px}
+  .foot-links a:hover{color:#fff}
+  .foot-bottom{margin-top:40px;border-top:1px solid rgba(255,255,255,.1);padding-top:24px;
+    text-align:center;font-size:12px;color:rgba(255,255,255,.45)}
+
+  #top{position:fixed;bottom:24px;right:24px;z-index:50;display:grid;place-items:center;
+    width:48px;height:48px;border-radius:999px;background:var(--amber);color:#fff;border:0;cursor:pointer;
+    box-shadow:0 10px 25px rgba(0,0,0,.2);opacity:0;pointer-events:none;transform:scale(.6);transition:all .3s}
+  #top.show{opacity:1;pointer-events:auto;transform:none}
+  #top:hover{background:var(--amber-soft)}
+
+  @media(max-width:767px){
+    .links,.nav-cta{display:none}.burger{display:block}
+    .about-img img{height:420px}.float-badge{right:8px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important;transition-duration:.001ms!important}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<!-- Nav -->
+<header id="header">
+  <div class="wrap">
+    <nav>
+      <a href="#home" class="brand">
+        <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76"/><path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"/><path d="M12 10v4"/><path d="M12 2v3"/></svg></span>
+        <span><b>'t Veer</b><small>Tielrode</small></span>
+      </a>
+      <ul class="links">
+        <li><a href="#home">Onthaal</a></li>
+        <li><a href="#over">Over ons</a></li>
+        <li><a href="#menu">Menu</a></li>
+        <li><a href="#galerij">Galerij</a></li>
+        <li><a href="#bezoek">Bezoek</a></li>
+      </ul>
+      <a href="#bezoek" class="btn btn-amber nav-cta"><span>Reserveren</span></a>
+      <button class="burger" id="burger" aria-label="Menu">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+      </button>
+    </nav>
+  </div>
+  <div id="mobile">
+    <ul>
+      <li><a href="#home">Onthaal</a></li>
+      <li><a href="#over">Over ons</a></li>
+      <li><a href="#menu">Menu</a></li>
+      <li><a href="#galerij">Galerij</a></li>
+      <li><a href="#bezoek">Bezoek</a></li>
+    </ul>
+  </div>
+</header>
+
+<!-- Hero -->
+<section id="home" class="hero">
+  <div class="hero-bg" id="heroBg">
+    <img src="https://images.unsplash.com/photo-1559827260-dc66d52bef19?auto=format&fit=crop&w=1920&q=80" alt="Brasserie 't Veer aan de Durme" />
+  </div>
+  <div class="hero-inner" id="heroText">
+    <span class="eyebrow light">Aan de oevers van de Durme</span>
+    <h1>Brasserie <i>'t Veer</i></h1>
+    <p>Gezellig tafelen naast het historische veer in Tielrode — verse seizoensgerechten, streekbieren en een warm onthaal aan het water.</p>
+    <div class="hero-actions">
+      <a href="#bezoek" class="btn btn-amber"><span>Reserveer een tafel</span></a>
+      <a href="#menu" class="btn btn-ghost">Bekijk het menu</a>
+    </div>
+  </div>
+  <div class="scrolldown">
+    <span>Scroll</span>
+    <svg class="bob" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+</section>
+
+<!-- Marquee -->
+<div class="marquee">
+  <div class="marquee-track" id="marquee"></div>
+</div>
+
+<!-- Over ons -->
+<section id="over">
+  <div class="wrap grid2">
+    <div class="reveal">
+      <div class="about-img">
+        <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1200&q=80" alt="Interieur van Brasserie 't Veer" />
+      </div>
+      <div class="float-badge">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76"/><path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"/></svg>
+        <b>Het Veer</b><small>Sinds de 13ᵉ eeuw</small>
+      </div>
+    </div>
+    <div>
+      <div class="reveal"><span class="eyebrow">Over ons</span></div>
+      <h2 class="h2 reveal">Een tafel waar de rivier vertraagt</h2>
+      <p class="lead reveal">Al eeuwenlang zet het veer reizigers, wandelaars en fietsers over de Durme. Bij Brasserie 't Veer laten we u even aanmeren: aan een gedekte tafel met zicht op het water, waar tijd er niet toe doet.</p>
+      <p class="reveal" style="margin-top:16px;color:rgba(32,48,46,.7)">Onze keuken is eerlijk en seizoensgebonden. We koken met producten uit de streek, schenken bieren van bij ons en onthalen u zoals het hoort — warm, ongedwongen en gul.</p>
+      <div class="stats reveal">
+        <div class="stat"><b class="count" data-to="1250">0</b><small>Jaar veerdienst sinds</small></div>
+        <div class="stat"><b class="count" data-to="50" data-suffix="k">0</b><small>Overzettingen per jaar</small></div>
+        <div class="stat"><b class="count" data-to="100" data-suffix="%">0</b><small>Verse seizoensgerechten</small></div>
+        <div class="stat"><b class="count" data-to="4.8" data-dec="1" data-suffix="/5">0</b><small>Gemiddelde beoordeling</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Menu -->
+<section id="menu" class="menu">
+  <div class="wrap">
+    <div class="center">
+      <div class="reveal"><span class="eyebrow light">De kaart</span></div>
+      <h2 class="h2 reveal">Wat de keuken te bieden heeft</h2>
+      <p class="reveal" style="font-family:'Cormorant Garamond',serif;font-size:22px;color:rgba(255,255,255,.7);margin-top:12px">Een greep uit onze kaart. Vraag gerust naar onze dagsuggesties.</p>
+    </div>
+    <div class="cards" id="menuCards"></div>
+    <p class="reveal" style="text-align:center;margin-top:48px;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:18px;color:rgba(255,255,255,.6)">Allergieën of dieetwensen? Laat het ons weten — we denken graag mee.</p>
+  </div>
+</section>
+
+<!-- Galerij -->
+<section id="galerij">
+  <div class="wrap">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:56px">
+      <div>
+        <div class="reveal"><span class="eyebrow">Galerij</span></div>
+        <h2 class="h2 reveal">Sfeer aan het water</h2>
+      </div>
+      <p class="reveal" style="max-width:360px;color:rgba(32,48,46,.7)">Een blik op onze tafels, onze gerechten en het uitzicht dat u bij ons mag verwachten.</p>
+    </div>
+    <div class="gallery reveal">
+      <div class="gitem tall"><img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=900&q=80" alt="De eetzaal"/><span class="cap">De eetzaal</span></div>
+      <div class="gitem"><img src="https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=900&q=80" alt="Vers bereid"/><span class="cap">Vers bereid</span></div>
+      <div class="gitem"><img src="https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=900&q=80" alt="Vis van de dag"/><span class="cap">Vis van de dag</span></div>
+      <div class="gitem wide"><img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=80" alt="Aan tafel"/><span class="cap">Aan tafel</span></div>
+      <div class="gitem"><img src="https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=900&q=80" alt="Samen genieten"/><span class="cap">Samen genieten</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- Bezoek -->
+<section id="bezoek" class="visit">
+  <div class="wrap grid2">
+    <div>
+      <div class="reveal"><span class="eyebrow">Bezoek ons</span></div>
+      <h2 class="h2 reveal">Tot binnenkort aan de Durme</h2>
+      <p class="lead reveal">Reserveren kan telefonisch of via e-mail. Voor grotere gezelschappen bekijken we graag samen de mogelijkheden.</p>
+      <div style="margin-top:40px;display:flex;flex-direction:column;gap:20px">
+        <a href="#" class="contact-row reveal">
+          <span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span>
+          <span><small>Adres</small><b>St.-Jozefstraat 35, 9140 Tielrode</b></span>
+        </a>
+        <a href="tel:+32" class="contact-row reveal">
+          <span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/></svg></span>
+          <span><small>Telefoon</small><b>03 xxx xx xx</b></span>
+        </a>
+        <a href="mailto:info@tveertielrode.be" class="contact-row reveal">
+          <span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 5L2 7"/></svg></span>
+          <span><small>E-mail</small><b>info@tveertielrode.be</b></span>
+        </a>
+      </div>
+      <div class="socials reveal">
+        <a href="#" aria-label="Instagram"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><line x1="17.5" y1="6.5" x2="17.5" y2="6.5"/></svg></a>
+        <a href="#" aria-label="Facebook"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+      </div>
+    </div>
+    <div class="reveal">
+      <div class="hours">
+        <div class="hours-head">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--amber-soft)" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <h3>Openingsuren</h3>
+        </div>
+        <ul id="hoursList"></ul>
+        <div class="hours-foot">Keuken sluit een uur voor sluitingstijd. Op feestdagen kunnen de uren afwijken.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta">
+  <div class="wrap reveal" style="max-width:760px">
+    <h2 class="h2">Zin om aan te leggen?</h2>
+    <p style="font-family:'Cormorant Garamond',serif;font-size:22px;color:rgba(255,255,255,.8);margin-top:16px">Reserveer uw tafel en geniet van een namiddag of avond aan het water.</p>
+    <a href="tel:+32" class="btn btn-amber" style="margin-top:32px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="position:relative;z-index:1"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>
+      <span>Bel ons om te reserveren</span>
+    </a>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="brand">
+        <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76"/><path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"/></svg></span>
+        <span><b>Brasserie 't Veer</b><small>Tielrode aan de Durme</small></span>
+      </div>
+      <ul class="foot-links">
+        <li><a href="#home">Onthaal</a></li>
+        <li><a href="#over">Over ons</a></li>
+        <li><a href="#menu">Menu</a></li>
+        <li><a href="#galerij">Galerij</a></li>
+        <li><a href="#bezoek">Bezoek</a></li>
+      </ul>
+    </div>
+    <div class="foot-bottom" id="footYear"></div>
+  </div>
+</footer>
+
+<button id="top" aria-label="Naar boven">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+</button>
+
+<script>
+(function(){
+  // ---- Data ----
+  var MENU = [
+    {ic:"M8 22h8M7 10h10a4 4 0 0 1-8 0M12 2v8M5 6l1.5-2M19 6l-1.5-2", title:"Aperitief & Borrel", note:"Aan het water", items:[
+      {n:"Huisaperitief 't Veer",d:"Bubbels met een vleugje vlierbloesem",p:"9,5"},
+      {n:"Streekbieren van 't vat",d:"Wisselend assortiment uit de regio",p:"4,5"},
+      {n:"Plankje Durme",d:"Kaas, charcuterie & zuurdesem",p:"18"}]},
+    {ic:"M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10ZM2 21c0-3 1.85-5.36 5.08-6", title:"Voorgerechten", note:"Vers van de markt", items:[
+      {n:"Tomatensoep met balletjes",d:"Grootmoeders recept, roomtoets",p:"9"},
+      {n:"Gerookte paling",d:"Van de Schelde, met kruidenmayonaise",p:"16"},
+      {n:"Geitenkaas uit de oven",d:"Honing, walnoot & seizoensla",p:"14"}]},
+    {ic:"M3 2v7c0 1.1.9 2 2 2h2a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7", title:"Hoofdgerechten", note:"Het hart van de keuken", items:[
+      {n:"Vol-au-vent met frietjes",d:"Romige ragout, huisgemaakt",p:"24"},
+      {n:"Stoverij op Belgisch bier",d:"Met frietjes en mayonaise",p:"23"},
+      {n:"Vis van de dag",d:"Naar dagverse aanvoer, vraag de chef",p:"29"}]},
+    {ic:"M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6", title:"Zoet & Afsluiter", note:"Nog even blijven", items:[
+      {n:"Dame Blanche",d:"Vanille-ijs, warme chocolade",p:"10"},
+      {n:"Rijstpap van grootmoeder",d:"Met bruine suiker",p:"8,5"},
+      {n:"Koffie compleet",d:"Met huisgemaakte versnaperingen",p:"9"}]}
+  ];
+  var HOURS = [
+    ["Maandag","Gesloten",1],["Dinsdag","Gesloten",1],["Woensdag","11:30 – 21:00",0],
+    ["Donderdag","11:30 – 21:00",0],["Vrijdag","11:30 – 22:00",0],
+    ["Zaterdag","11:00 – 22:00",0],["Zondag","11:00 – 21:00",0]
+  ];
+  var MARQUEE = ["Verse keuken","Streekbieren","Aan de Durme","Sinds mensenheugenis","Warm onthaal","Seizoensgebonden"];
+
+  function svg(path){return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">'+path.split('M').filter(Boolean).map(function(p){return '<path d="M'+p+'"/>'}).join('')+'</svg>';}
+
+  // ---- Render menu ----
+  document.getElementById('menuCards').innerHTML = MENU.map(function(c){
+    return '<div class="card reveal"><div class="card-head"><div class="l"><span class="ic">'+svg(c.ic)+'</span><h3>'+c.title+'</h3></div><span class="note">'+c.note+'</span></div>'+
+      c.items.map(function(i){return '<div class="dish"><div><div class="nm">'+i.n+'</div><div class="ds">'+i.d+'</div></div><span class="pr">€ '+i.p+'</span></div>';}).join('')+'</div>';
+  }).join('');
+
+  // ---- Render hours ----
+  document.getElementById('hoursList').innerHTML = HOURS.map(function(h){
+    return '<li><span class="day">'+h[0]+'</span><span class="'+(h[2]?'closed':'open')+'">'+h[1]+'</span></li>';
+  }).join('');
+
+  // ---- Marquee (doubled for seamless loop) ----
+  var m = MARQUEE.map(function(t){return '<span>'+t+' <i>✦</i></span>';}).join('');
+  document.getElementById('marquee').innerHTML = m + m;
+
+  // ---- Year ----
+  document.getElementById('footYear').innerHTML = '© '+new Date().getFullYear()+" Brasserie 't Veer — St.-Jozefstraat 35, 9140 Tielrode. Met liefde gemaakt aan de oevers van de Durme.";
+
+  // ---- Scroll handlers ----
+  var header=document.getElementById('header'), progress=document.getElementById('progress'),
+      top=document.getElementById('top'), heroBg=document.getElementById('heroBg'),
+      heroText=document.getElementById('heroText');
+  function onScroll(){
+    var y=window.scrollY, h=document.documentElement.scrollHeight-window.innerHeight;
+    header.classList.toggle('scrolled', y>40);
+    top.classList.toggle('show', y>600);
+    progress.style.transform='scaleX('+(h>0?y/h:0)+')';
+    // hero parallax
+    if(y<window.innerHeight){
+      heroBg.style.transform='translateY('+(y*0.35)+'px) scale('+(1+y/window.innerHeight*0.15)+')';
+      heroText.style.transform='translateY('+(y*0.4)+'px)';
+      heroText.style.opacity=Math.max(0,1-y/(window.innerHeight*0.7));
+    }
+  }
+  window.addEventListener('scroll',onScroll,{passive:true}); onScroll();
+
+  // ---- Reveal on scroll ----
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  },{threshold:0.12,rootMargin:'-60px'});
+  document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});
+
+  // ---- Animated counters ----
+  function runCount(el){
+    var to=parseFloat(el.dataset.to), dec=parseInt(el.dataset.dec||'0'), suf=el.dataset.suffix||'', start=null;
+    function step(ts){ if(!start)start=ts; var p=Math.min((ts-start)/1800,1); var e=1-Math.pow(1-p,3);
+      el.textContent=(to*e).toFixed(dec)+suf; if(p<1)requestAnimationFrame(step); }
+    requestAnimationFrame(step);
+  }
+  var cio=new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ runCount(e.target); cio.unobserve(e.target); } });
+  },{threshold:0.5});
+  document.querySelectorAll('.count').forEach(function(el){cio.observe(el);});
+
+  // ---- Mobile menu ----
+  var burger=document.getElementById('burger'), mobile=document.getElementById('mobile'), open=false;
+  burger.addEventListener('click',function(){ open=!open; mobile.style.display=open?'block':'none'; });
+  mobile.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){open=false;mobile.style.display='none';});});
+
+  // ---- Back to top ----
+  top.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});
+})();
+</script>
+</body>
+</html>
